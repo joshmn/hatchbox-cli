@@ -15,6 +15,12 @@ module Hatchbox
           "an SSH tunnel to the server holding the database, as the deploy user. A user,",
           "host or port under ssh.REMOTE for this repo in ~/.hatchbox overrides that, and",
           "HATCHBOX_SSH_OPTIONS passes extra flags."
+        ],
+        backups: [
+          "Uses SSH when the backups stay on the server or there are none. It connects to the",
+          "server holding the database as the deploy user. A user, host or port under",
+          "ssh.REMOTE for this repo in ~/.hatchbox overrides that, and HATCHBOX_SSH_OPTIONS",
+          "passes extra flags."
         ]
       }.freeze
 

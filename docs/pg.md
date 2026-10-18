@@ -56,7 +56,7 @@ Schedule backups first with hatchbox pg:backups:schedule.
 
 ## hatchbox pg:backups:download
 
-Download the latest backup.
+Download the latest backup (ssh).
 
 ```
 Usage: hatchbox pg:backups:download [DATABASE]
@@ -65,7 +65,12 @@ Flags:
   -a, --app APP        app to run command against
   -r, --remote REMOTE  remote saved for this repo in ~/.hatchbox to run command against
   -o, --output FILE    where to write it, the backup's own file name unless you say otherwise
+      --dump           skip the backups and dump the database over SSH now
 ```
+
+Backups kept with the local provider come down with scp from /home/deploy/backups on the database server. With no backup to download, it offers to dump the database over SSH instead.
+
+Uses SSH when the backups stay on the server or there are none. It connects to the server holding the database as the deploy user. A user, host or port under ssh.REMOTE for this repo in ~/.hatchbox overrides that, and HATCHBOX_SSH_OPTIONS passes extra flags.
 
 ## hatchbox pg:backups:info
 
