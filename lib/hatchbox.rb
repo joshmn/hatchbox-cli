@@ -8,6 +8,7 @@ require "pathname"
 require "socket"
 require "shellwords"
 require "tmpdir"
+require "tempfile"
 require "fileutils"
 require "time"
 require "io/console"
@@ -35,11 +36,15 @@ module Hatchbox
       io.tty?
     end
 
-    def run(argv, env: {})
-      started = system(env, *argv)
+    def run(argv, env: {}, input: nil)
+      started = input ? system(env, *argv, in: input) : system(env, *argv)
       raise Error, "#{argv.first} is required and is not installed." if started.nil?
 
       exit_code($?)
+    end
+
+    def browse(url)
+      run([RbConfig::CONFIG["host_os"] =~ /darwin/ ? "open" : "xdg-open", url])
     end
 
     def exit_code(status)

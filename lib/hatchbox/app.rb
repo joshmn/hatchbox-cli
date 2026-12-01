@@ -71,6 +71,10 @@ module Hatchbox
       found ? "https://#{found}/" : nil
     end
 
+    def dashboard_url
+      "https://hatchbox.io/apps/#{id}"
+    end
+
     def attachment_names(record)
       (record["app_attachments"] || []).select { |row| row["app_id"].to_s == id }.map { |row| row["env_var"].to_s }
     end

@@ -30,7 +30,7 @@ module Hatchbox
 
         result = nil
         ui.action(message) do |step|
-          result = operation.wait(log_id, gone_ok: gone_ok)
+          result = operation.wait(log_id, gone_ok: gone_ok, step: step)
           step.status = status_for(result)
         end
         return 0 if result.ok?
@@ -60,13 +60,27 @@ module Hatchbox
         1
       end
 
-      def show_log(log, deploy: false)
-        running = !Hatchbox::Operation::FINISHED.include?(log["state"].to_s)
-        return follow_deploy(log["id"]) if running && deploy
-        return operation.stream(log["id"]).ok? ? 0 : 1 if running
+      def show_log(log)
+        return operation.stream(log["id"]).ok? ? 0 : 1 if running?(log)
 
         operation.print_log(log)
         log["state"] == "completed" ? 0 : 1
+      end
+
+      def print_deploy_log(log)
+        operation.print_log(log)
+        return failed?(log) ? 1 : 0 unless running?(log)
+
+        ui.note("The deploy is still #{log["state"]}. Follow it with hatchbox deploy:log --tail")
+        0
+      end
+
+      def running?(log)
+        !Hatchbox::Operation::FINISHED.include?(log["state"].to_s)
+      end
+
+      def failed?(log)
+        !running?(log) && log["state"] != "completed"
       end
 
       def status_for(result)

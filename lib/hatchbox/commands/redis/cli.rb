@@ -4,26 +4,18 @@ module Hatchbox
   module Commands
     module Redis
       class Cli < Hatchbox::Command
-        include Hatchbox::Commands::DatabaseConnection
+        include Hatchbox::Commands::Redis::Tools
 
         describe "redis:cli",
           summary: "open a redis-cli session to the app's Redis",
           args: { database: "[DATABASE]" },
           ssh: :tunnel,
-          flags: [[nil, "--direct", "connect straight to the Redis host instead of through an SSH tunnel"]],
-          help: ["redis-cli's own arguments go after --."]
+          flags: [DIRECT_FLAG],
+          help: ["redis-cli's own arguments go after --."],
+          examples: ["$ hatchbox redis:cli", "$ hatchbox redis:cli -- --scan --pattern 'session:*'"]
 
         def call
-          record = attached(args.database, engines: ["redis"])
-          with_connection(record, role: "redis") do |database, host, port|
-            argv = ["redis-cli", "-h", host, "-p", port]
-            argv << "--tls" if database.scheme == "rediss"
-            argv.concat(["-n", database.name]) if database.name =~ /\A[0-9]+\z/
-            argv.concat(["--user", database.user]) unless Hatchbox.blank?(database.user)
-            argv.concat(passthru)
-            env = Hatchbox.blank?(database.password) ? {} : { "REDISCLI_AUTH" => database.password }
-            Hatchbox.run(argv, env: env)
-          end
+          with_redis_cli { |argv, env| Hatchbox.run(argv + passthru, env: env) }
         end
       end
     end

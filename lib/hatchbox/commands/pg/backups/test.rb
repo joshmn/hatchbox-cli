@@ -16,7 +16,7 @@ module Hatchbox
             log_id = (client.post("/databases/#{record["id"]}/backups/test_connection").json || {})["id"]
             result = nil
             ui.action("Testing backup storage for #{title_for(record)} (#{record["name"]})") do |step|
-              result = operation.wait(log_id)
+              result = operation.wait(log_id, step: step)
               step.status = status_for(result)
             end
             operation.print_log(result.log || {})

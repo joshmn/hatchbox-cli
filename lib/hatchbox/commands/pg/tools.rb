@@ -24,6 +24,21 @@ module Hatchbox
           run_sql(record: postgres(args.database), sql: sql)
         end
 
+        def statements(order:)
+          shown = options.truncate ? "CASE WHEN length(query) <= 40 THEN query ELSE substr(query, 0, 39) || '...' END" : "query"
+          query(<<~SQL)
+            SELECT
+              interval '1 millisecond' * total_exec_time AS total_exec_time,
+              to_char((total_exec_time / sum(total_exec_time) OVER ()) * 100, 'FM90D0') || '%' AS prop_exec_time,
+              to_char(calls, 'FM999G999G999G990') AS ncalls,
+              #{shown} AS query
+            FROM pg_stat_statements
+            WHERE userid = (SELECT usesysid FROM pg_user WHERE usename = current_user LIMIT 1)
+            ORDER BY #{order} DESC
+            LIMIT #{(options.num || 10).to_i};
+          SQL
+        end
+
         def run_sql(record:, sql:)
           with_connection(record) do |database, host, port|
             argv = ["psql", "-X", "-h", host, "-p", port, "-U", database.user, "-d", database.name, "-c", sql]

@@ -1,9 +1,10 @@
 # hatchbox apps
 
-manage apps (create, destroy, info, rename, open)
+manage apps (create, destroy, info, rename, open, dashboard)
 
 * [`hatchbox apps`](#hatchbox-apps)
 * [`hatchbox apps:create`](#hatchbox-appscreate)
+* [`hatchbox apps:dashboard`](#hatchbox-appsdashboard)
 * [`hatchbox apps:destroy`](#hatchbox-appsdestroy)
 * [`hatchbox apps:info`](#hatchbox-appsinfo)
 * [`hatchbox apps:open`](#hatchbox-appsopen)
@@ -60,6 +61,20 @@ $ hatchbox apps:create my-app --cluster netcup --repo myuser/my-app --git-provid
 Creating my-app on netcup... done
 set remote production to 14001-my-app for ~/code/my-app in ~/.hatchbox
 ```
+
+## hatchbox apps:dashboard
+
+Open the app's page on hatchbox.io.
+
+```
+Usage: hatchbox apps:dashboard
+
+Flags:
+  -a, --app APP        app to run command against
+  -r, --remote REMOTE  remote saved for this repo in ~/.hatchbox to run command against
+```
+
+Aliases: `dashboard`
 
 ## hatchbox apps:destroy
 

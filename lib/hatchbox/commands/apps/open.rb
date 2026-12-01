@@ -15,8 +15,7 @@ module Hatchbox
           raise Hatchbox::Error, "#{label} has no domains, or only wildcard ones, so there is nothing to open. Add one with hatchbox domains:add." unless base
 
           url = "#{base.chomp("/")}/#{args.path.to_s.sub(%r{\A/}, "")}"
-          opener = RbConfig::CONFIG["host_os"] =~ /darwin/ ? "open" : "xdg-open"
-          ui.action("Opening #{url}") { Hatchbox.run([opener, url]) }
+          ui.action("Opening #{url}") { Hatchbox.browse(url) }
           0
         end
       end

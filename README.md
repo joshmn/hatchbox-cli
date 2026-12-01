@@ -71,6 +71,7 @@ hatchbox releases:rollback
 These behave differently from Heroku:
 
 * `ps:stop` keeps a process off through deploys and restarts until `ps:start` turns it back on; this is Hatchbox behavior.
+* `deploy` returns once Hatchbox has queued the build. Pass `--tail` to stream it, or read it later with `deploy:log`.
 * `rollback` redeploys an older commit, since Hatchbox has no releases to restore.
 * `pg:psql` and `mysql:cli` sessions are read only unless you pass `--dangerous`.
 

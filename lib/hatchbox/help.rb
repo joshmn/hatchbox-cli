@@ -3,7 +3,7 @@
 module Hatchbox
   module Help
     TOPICS = {
-      "apps" => "manage apps (create, destroy, info, rename, open)",
+      "apps" => "manage apps (create, destroy, info, rename, open, dashboard)",
       "auth" => "log in and out, and see what the token reaches",
       "config" => "manage app config vars",
       "domains" => "manage the app's domains",
@@ -15,15 +15,17 @@ module Hatchbox
       "run" => "run a command on one of the app's servers",
       "builds" => "list the app's deploys",
       "cron" => "manage the app's cron jobs",
-      "deploy" => "deploy the app and stream the build",
+      "deploy" => "deploy the app and read its build output",
       "firewall" => "manage a server's firewall rules",
       "git" => "save apps as remotes for this repo, list git providers",
       "mysql" => "open a mysql shell to the app's MySQL database",
       "plugins" => "install and uninstall plugins that add commands",
-      "redis" => "open a redis-cli session to the app's Redis",
+      "redis" => "manage Redis databases",
+      "rails" => "run Ruby on a server with the app loaded",
       "remotes" => "list the remotes saved for this repo",
       "scripts" => "list the runs of custom scripts",
       "servers" => "manage servers, their roles and reboots",
+      "ssh" => "run a local script on one of the app's servers",
       "status" => "show the latest deploy"
     }.freeze
 
@@ -55,10 +57,8 @@ module Hatchbox
       def show(name)
         name = Hatchbox::Registry.canonical(name)
         command = Hatchbox::Registry.find(name)
-        topic = name.to_s.split(":").first
-        return Hatchbox::Help::Page.topic(topic: topic, command: command) if command && command.meta[:name] == topic && members(topic).length > 1
+        return Hatchbox::Help::Page.topic(topic: name, command: command) if members(name).any? { |klass| klass != command }
         return Hatchbox::Help::Page.command(command) if command
-        return Hatchbox::Help::Page.topic(topic: topic, command: nil) if members(topic).any?
 
         raise Hatchbox::Error, "No help for #{name}.\nSee `hatchbox help` for a list of topics."
       end
@@ -70,7 +70,7 @@ module Hatchbox
       end
 
       def members(topic)
-        Hatchbox::Registry.commands.select { |klass| topic_of(klass) == topic }.sort_by { |klass| klass.meta[:name] }
+        Hatchbox::Registry.commands.select { |klass| klass.meta[:name].start_with?("#{topic}:") }.sort_by { |klass| klass.meta[:name] }
       end
 
       def summary(klass)

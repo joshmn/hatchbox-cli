@@ -4,6 +4,7 @@ module Hatchbox
   class Operation
     FINISHED = ["completed", "failed", "aborted"].freeze
     POLL_SECONDS = 3
+    TICK_SECONDS = 0.5
     MAX_WAIT_SECONDS = 3600
 
     Result = Struct.new(:log, :state, :gone, keyword_init: true) do
@@ -23,8 +24,8 @@ module Hatchbox
       client.get("/logs/#{log_id}").json || {}
     end
 
-    def wait(log_id, gone_ok: false)
-      poll(log_id, gone_ok: gone_ok) { |_log| nil }
+    def wait(log_id, gone_ok: false, step: nil)
+      poll(log_id, gone_ok: gone_ok, step: step) { |_log| nil }
     end
 
     def stream(log_id, gone_ok: false)
@@ -59,7 +60,7 @@ module Hatchbox
 
     attr_reader :client, :app, :seen, :headed
 
-    def poll(log_id, gone_ok:)
+    def poll(log_id, gone_ok:, step: nil)
       waited = 0
       loop do
         response = client.raw(method: "GET", path: "/logs/#{log_id}")
@@ -72,13 +73,22 @@ module Hatchbox
         return Result.new(log: log, state: state, gone: false) if FINISHED.include?(state)
         raise Hatchbox::Error, gave_up_message(log_id: log_id, state: state) if waited >= MAX_WAIT_SECONDS
 
-        sleep(POLL_SECONDS)
+        rest(step: step, state: state)
         waited += POLL_SECONDS
       end
     rescue Interrupt
       $stderr.puts
       Hatchbox::Ui.warning("Stopped watching. It keeps running on Hatchbox; pick it back up with hatchbox releases:output #{log_id}")
       raise
+    end
+
+    def rest(step:, state:)
+      return sleep(POLL_SECONDS) unless step
+
+      (POLL_SECONDS / TICK_SECONDS).to_i.times do
+        step.waiting(state: Hatchbox.blank?(state) ? nil : state)
+        sleep(TICK_SECONDS)
+      end
     end
 
     def gave_up_message(log_id:, state:)

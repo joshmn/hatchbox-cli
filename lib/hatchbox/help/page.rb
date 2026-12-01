@@ -48,7 +48,7 @@ module Hatchbox
           return if others.empty?
 
           puts
-          puts("Additional commands, type \"hatchbox help COMMAND\" for more details:")
+          puts("#{command ? "Additional commands" : "Commands"}, type \"hatchbox help COMMAND\" for more details:")
           puts
           width = others.map { |klass| klass.meta[:usage].length }.max
           others.each { |klass| puts("  #{klass.meta[:usage].ljust(width)}  #  #{Hatchbox::Help.summary(klass)}") }
