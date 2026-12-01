@@ -18,7 +18,7 @@ module Hatchbox
 
         def call
           groups = cluster_groups
-          raise Hatchbox::Error, "No PostgreSQL cluster called #{args.cluster}." if groups.empty? && args.cluster
+          raise Hatchbox::Error, "No PostgreSQL cluster called #{args[:cluster]}." if groups.empty? && args[:cluster]
           load_backups(groups) if backups?
           return print_json(groups.map { |group| group_json(group) }) if json?
           return puts("You have no PostgreSQL clusters.") if groups.empty?

@@ -10,7 +10,7 @@ module Hatchbox
           flags: [JSON_FLAG]
 
         def call
-          process = app.formation.find_process(args.type)
+          process = app.formation.find_process(args[:type])
           return print_json(process) if json?
 
           ui.header("#{process["name"]} on #{label}")

@@ -14,7 +14,7 @@ module Hatchbox
       end
 
       def accounts
-        Hatchbox.blank?(options.team) ? catalog.usable_accounts : [catalog.find_account(options.team)]
+        Hatchbox.blank?(options[:team]) ? catalog.usable_accounts : [catalog.find_account(options[:team])]
       end
 
       def clusters
@@ -22,9 +22,9 @@ module Hatchbox
         rows = accounts.flat_map do |account|
           found[account["id"].to_s].select { |cluster| cluster["engine"] == self.class::ENGINE }.map { |cluster| { account: account, cluster: cluster } }
         end
-        return rows if args.cluster.nil?
+        return rows if args[:cluster].nil?
 
-        wanted = args.cluster.to_s
+        wanted = args[:cluster].to_s
         rows.select { |row| row[:cluster]["id"].to_s == wanted || row[:cluster]["name"].to_s.casecmp?(wanted) }
       end
 

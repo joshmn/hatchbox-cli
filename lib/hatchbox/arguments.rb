@@ -10,6 +10,10 @@ module Hatchbox
       specs.each { |spec| bind(spec) }
     end
 
+    def [](key)
+      bound[key]
+    end
+
     def problem
       missing = specs.select { |spec| spec.required? && [nil, []].include?(bound[spec.name]) }
       return "Must specify #{missing.map { |spec| spec.label }.join(" and ")}." if missing.any?
@@ -25,7 +29,6 @@ module Hatchbox
 
     def bind(spec)
       bound[spec.name] = spec.many? ? extra.shift(extra.length) : extra.shift
-      define_singleton_method(spec.name) { bound[spec.name] }
     end
   end
 end

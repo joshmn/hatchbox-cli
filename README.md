@@ -75,55 +75,42 @@ These behave differently from Heroku:
 * `rollback` redeploys an older commit, since Hatchbox has no releases to restore.
 * `pg:psql` and `mysql:cli` sessions are read only unless you pass `--dangerous`.
 
-## Plugins
+## Adding a command
 
-A plugin adds commands, and is a poorly documented feature because I don't know if anyone will use it; perhaps someone will make a sql suite:
-
-```bash
-hatchbox plugins:install hatchbox-acme
-hatchbox plugins:install ./script/hatchbox_commands.rb
-```
-
-```json
-{
-  "plugins": ["hatchbox-acme", "/Users/joshmn/code/rails/hehestreams/script/hatchbox_commands.rb"]
-}
-```
-
-To get rid of one:
-
-```bash
-hatchbox plugins:uninstall hatchbox-acme
-```
-
-A plugin that won't load (syntax error, the dog is outside, whatever) gets a warning and everything else keeps working. It's also boring-ass Ruby class running with your API token.
-
-### Writing one
-
-A command is a class that inherits from `Hatchbox::Command` and calls `describe`. This one adds `hatchbox console`:
+A command is a class in [lib/hatchbox/commands](lib/hatchbox/commands) that inherits from `Hatchbox::Command` and calls `describe`. It also needs a `require` at the bottom of [lib/hatchbox.rb](lib/hatchbox.rb), since everything gets compiled ahead of time; `rake smoke` yells if you forget. This one adds `hatchbox console`:
 
 ```ruby
-require "hatchbox"
+module Hatchbox
+  module Commands
+    class Console < Hatchbox::Command
+      describe "console",
+        summary: "open a rails console on one of the app's servers",
+        ssh: :shell,
+        flags: [SERVER_FLAG, [nil, "--sandbox", "roll back any changes when the console exits"]],
+        examples: ["$ hatchbox console --sandbox", "Opening a console on hehestreams ..."]
 
-module AcmeHatchbox
-  class Console < Hatchbox::Command
-    describe "console",
-      summary: "open a rails console on one of the app's servers",
-      ssh: :shell,
-      flags: [SERVER_FLAG, [nil, "--sandbox", "roll back any changes when the console exits"]],
-      examples: ["$ hatchbox console --sandbox", "Opening a console on hehestreams ..."]
-
-    def call
-      target = ssh_target(server: options.server)
-      rails = options.sandbox ? "exec bin/rails console --sandbox" : "exec bin/rails console"
-      ui.action("Opening a console on #{label}") { |step| step.status = "up, #{target.label}" }
-      Hatchbox.run(target.ssh(command: target.login_shell("#{target.enter_or_stop}\n#{rails}"), tty: true))
+      def call
+        target = ssh_target(server: options[:server])
+        rails = options[:sandbox] ? "exec bin/rails console --sandbox" : "exec bin/rails console"
+        ui.action("Opening a console on #{label}") { |step| step.status = "up, #{target.label}" }
+        Hatchbox.run(target.ssh(command: target.login_shell("#{target.enter_or_stop}\n#{rails}"), tty: true))
+      end
     end
   end
 end
 ```
 
 Please see the other commands for inspiration: [lib/hatchbox/commands](lib/hatchbox/commands)
+
+## Building
+
+hatchbox compiles to a single native binary with [spinel](https://github.com/matz/spinel). Build spinel from source, then:
+
+```bash
+SPINEL=/path/to/spinel bundle exec rake binary
+```
+
+That writes `pkg/hatchbox-VERSION-OS-CPU` and checks its help output against plain Ruby before calling it good. Spinel can't do runtime metaprogramming (`define_method` with a computed name, `public_send` of a computed name, `define_singleton_method`, `eval`) or load code it wasn't compiled with, so keep commands boring.
 
 ## Contributing
 

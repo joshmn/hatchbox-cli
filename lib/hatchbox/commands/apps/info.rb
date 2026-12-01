@@ -15,10 +15,10 @@ module Hatchbox
           return print_json(data) if json?
 
           details = Hatchbox::App::Details.new(data: data, formation: app.formation)
-          return shell(details) if options.shell
+          return shell(details) if options[:shell]
 
           ui.header(data["name"])
-          printer.styled_hash(details.pairs(extended: options.extended))
+          printer.styled_hash(details.pairs(extended: options[:extended]))
           0
         end
 

@@ -65,12 +65,12 @@ module Hatchbox
           ]
 
         def call
-          raise Hatchbox::Error, "--exclude-table can't be used with --backup. Use --exclude-table-data to skip a table's rows." if options.backup && tables(options.exclude_table).any?
+          raise Hatchbox::Error, "--exclude-table can't be used with --backup. Use --exclude-table-data to skip a table's rows." if options[:backup] && tables(options[:exclude_table]).any?
 
-          record = postgres(args.source)
-          target = args.target
+          record = postgres(args[:source])
+          target = args[:target]
           jobs = job_count
-          backup = options.backup ? find_backup(record) : nil
+          backup = options[:backup] ? find_backup(record) : nil
           prepare_target(target)
           Dir.mktmpdir("hatchbox-pull") do |tmp|
             backup ? from_backup(record: record, backup: backup, target: target, tmp: tmp, jobs: jobs) : from_server(record: record, target: target, tmp: tmp, jobs: jobs)
@@ -92,7 +92,7 @@ module Hatchbox
           code = fetch_backup(record: record, backup: backup, output: archive, shown: nil)
           return code unless code.zero?
 
-          restore_archive(target: target, archive: archive, jobs: jobs, skip_data: tables(options.exclude_table_data))
+          restore_archive(target: target, archive: archive, jobs: jobs, skip_data: tables(options[:exclude_table_data]))
         end
 
         def from_server(record:, target:, tmp:, jobs:)
@@ -112,9 +112,9 @@ module Hatchbox
 
         def dump(database:, host:, port:, dir:, jobs:, step:, total:)
           argv = ["pg_dump", "--verbose", "-F", "d", "-Z", "0", "-j", jobs.to_s, "-f", dir, "--no-acl", "--no-owner", "-h", host, "-p", port, "-U", database.user, "-d", database.name]
-          argv << "--data-only" if options.data_only
-          argv += tables(options.exclude_table).map { |table| "--exclude-table=#{table}" }
-          argv += tables(options.exclude_table_data).map { |table| "--exclude-table-data=#{table}" }
+          argv << "--data-only" if options[:data_only]
+          argv += tables(options[:exclude_table]).map { |table| "--exclude-table=#{table}" }
+          argv += tables(options[:exclude_table_data]).map { |table| "--exclude-table-data=#{table}" }
           finished = jobs > 1 ? FINISHED : DUMPING
           done = 0
           ticker = Thread.new do
@@ -134,7 +134,7 @@ module Hatchbox
           output, status = Open3.capture2(pg_environment(database: database, dangerous: false), *argv)
           return 0 unless status.success?
 
-          skipped = (tables(options.exclude_table) + tables(options.exclude_table_data)).map { |pattern| table_matcher(pattern) }
+          skipped = (tables(options[:exclude_table]) + tables(options[:exclude_table_data])).map { |pattern| table_matcher(pattern) }
           output.each_line.count do |line|
             schema, name = line.chomp.split("\t", 2)
             skipped.none? { |matcher| matcher.call(schema, name) }

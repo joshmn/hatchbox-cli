@@ -17,7 +17,7 @@ module Hatchbox
           ]
 
         def call
-          with_redis_cli { |argv, env| Hatchbox.run(argv + [options.memory ? "--memkeys" : "--bigkeys"], env: env) }
+          with_redis_cli { |argv, env| Hatchbox.run(argv + [options[:memory] ? "--memkeys" : "--bigkeys"], env: env) }
         end
       end
     end

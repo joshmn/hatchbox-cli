@@ -13,11 +13,11 @@ module Hatchbox
           examples: ["$ hatchbox ps:copy log/production.log", "Copying log/production.log to production.log... done"]
 
         def call
-          file = args.file
-          output = options.output || File.basename(file)
-          raise Hatchbox::Error, "#{output} already exists. Pick another name with --output." if File.exist?(output) && options.output.nil?
+          file = args[:file]
+          output = options[:output] || File.basename(file)
+          raise Hatchbox::Error, "#{output} already exists. Pick another name with --output." if File.exist?(output) && options[:output].nil?
 
-          target = ssh_target(server: options.server)
+          target = ssh_target(server: options[:server])
           remote = file.start_with?("/") || target.app_dir.nil? ? file : File.join(target.app_dir, file)
           argv = ["scp", "-q", "-P", target.port.to_s] + Hatchbox.ssh_options + ["#{target.address}:#{Shellwords.escape(remote)}", output]
           code = nil

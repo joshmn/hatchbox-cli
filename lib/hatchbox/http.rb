@@ -14,6 +14,14 @@ module Hatchbox
       Zlib::Error
     ].freeze
 
+    VERBS = {
+      "GET" => Net::HTTP::Get,
+      "POST" => Net::HTTP::Post,
+      "PUT" => Net::HTTP::Put,
+      "PATCH" => Net::HTTP::Patch,
+      "DELETE" => Net::HTTP::Delete
+    }.freeze
+
     def initialize(base:, token:)
       @base = base
       @token = token
@@ -22,7 +30,7 @@ module Hatchbox
     def request(method:, path:, body: nil)
       uri = URI.parse(path.start_with?("http://", "https://") ? path : "#{base}#{path}")
       response = perform(uri: uri, message: build(method: method, uri: uri, body: body))
-      Hatchbox::Http::Response.new(code: response.code.to_i, body: response.body.to_s, headers: response.each_header.to_h)
+      Hatchbox::Http::Response.new(code: response.code.to_i, body: response.body.to_s, headers: response.to_hash.transform_values { |values| values.join(", ") })
     end
 
     private
@@ -30,7 +38,7 @@ module Hatchbox
     attr_reader :base, :token
 
     def build(method:, uri:, body:)
-      message = Net::HTTP.const_get(method.capitalize).new(uri.request_uri)
+      message = VERBS.fetch(method.upcase).new(uri.request_uri)
       message["Authorization"] = "Bearer #{token}"
       message["Accept"] = "application/json"
       message["User-Agent"] = Hatchbox.platform

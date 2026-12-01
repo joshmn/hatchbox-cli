@@ -13,7 +13,7 @@ module Hatchbox
             flags: [CLUSTER_FLAG]
 
           def call
-            server = find_server(args.server)
+            server = find_server(args[:server])
             Array(server["roles"]).each { |role| puts(role) }
             0
           end

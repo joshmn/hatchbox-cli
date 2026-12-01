@@ -24,7 +24,7 @@ module Hatchbox
           examples: ["$ hatchbox redis:maxmemory", "$ hatchbox redis:maxmemory --policy allkeys-lru --size 512mb"]
 
         def call
-          policy = options.policy
+          policy = options[:policy]
           size = options[:size]
           raise Hatchbox::Error, "#{policy} is not an eviction policy Redis takes: #{POLICIES.join(", ")}." if policy && !POLICIES.include?(policy)
           raise Hatchbox::Error, "#{size} is not a size. Use bytes or a unit, like 512mb or 2gb." if size && size !~ /\A[0-9]+(b|k|kb|m|mb|g|gb)?\z/i

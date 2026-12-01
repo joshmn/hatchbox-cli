@@ -38,8 +38,8 @@ module Hatchbox
 
         def call
           body = options.fields_for(FIELDS).transform_values { |value| expand(value) }
-          body["caddyfile"] = caddyfile(options.caddyfile) if options.key?(:caddyfile)
-          body["connected_account_id"] = session.catalog.find_git_provider(options.git_provider, account: account)["id"] if options.key?(:git_provider)
+          body["caddyfile"] = caddyfile(options[:caddyfile]) if options.key?(:caddyfile)
+          body["connected_account_id"] = session.catalog.find_git_provider(options[:git_provider], account: account)["id"] if options.key?(:git_provider)
           usage_error("Nothing to change. See hatchbox help apps:update.") if body.empty?
           raise Hatchbox::Error, "--health-check must be a relative path like /up." if body.key?("health_check_uri") && !body["health_check_uri"].to_s.start_with?("/")
 

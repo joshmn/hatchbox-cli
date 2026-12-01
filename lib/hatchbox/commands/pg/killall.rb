@@ -14,7 +14,7 @@ module Hatchbox
           help: ["Only touches connections to this database, not the rest of a shared cluster."]
 
         def call
-          record = postgres(args.database)
+          record = postgres(args[:database])
           confirm(expected: app.name, lines: ["This command will terminate every connection to #{record["name"]}, including #{app.name}'s own."])
           run_sql(record: record, sql: <<~SQL)
             SELECT pg_terminate_backend(pid)

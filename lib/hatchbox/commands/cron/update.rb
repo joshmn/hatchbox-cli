@@ -12,9 +12,9 @@ module Hatchbox
           flags: Hatchbox::Commands::Cron::Fields::FLAGS + [[nil, "--command COMMAND", "the command to run"]]
 
         def call
-          row = find_job(args.job)
+          row = find_job(args[:job])
           body = cron_body
-          body["command"] = options.command if options.key?(:command)
+          body["command"] = options[:command] if options.key?(:command)
           usage_error("Nothing to change. See hatchbox help cron:update.") if body.empty?
 
           updated = ui.action("Updating #{row["name"]} on #{label}") { client.patch("/apps/#{app_id}/cron_jobs/#{row["id"]}", body: { "cron_job" => body }).json || {} }

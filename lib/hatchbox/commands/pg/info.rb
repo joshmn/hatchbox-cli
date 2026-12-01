@@ -12,7 +12,7 @@ module Hatchbox
           aliases: ["pg"]
 
         def call
-          pool = args.database.nil? ? app.databases.select { |record| record["engine"] == "postgresql" } : [postgres(args.database)]
+          pool = args[:database].nil? ? app.databases.select { |record| record["engine"] == "postgresql" } : [postgres(args[:database])]
           return puts("No PostgreSQL database is attached to #{label}.") if pool.empty?
 
           pool.each_with_index do |record, index|

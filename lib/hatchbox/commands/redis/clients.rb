@@ -19,7 +19,10 @@ module Hatchbox
             parse(guarded { connection.call("CLIENT", "LIST") }).reject { |row| row["id"] == own }
           end
           return print_json(rows) if json?
-          return puts("Nothing else is connected to #{title_for(redis_record)}.") if rows.empty?
+          if rows.empty?
+            puts("Nothing else is connected to #{title_for(redis_record)}.")
+            return 0
+          end
 
           printer.table(rows: rows, columns: [
             ["ID", ->(row) { row["id"] }],

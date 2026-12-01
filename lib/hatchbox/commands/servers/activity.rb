@@ -12,10 +12,10 @@ module Hatchbox
           flags: [CLUSTER_FLAG, ["-n", "--num NUM", "number of entries", Integer], [nil, "--all", "include the per-server output of app deploys"], JSON_FLAG]
 
         def call
-          server = find_server(args.server)
-          count = options.num || 20
-          rows = client.get("#{server_path(server, suffix: "logs")}?limit=#{options.all ? count : 100}").json || []
-          rows = rows.select { |row| row["parent_id"].nil? }.first(count) unless options.all
+          server = find_server(args[:server])
+          count = options[:num] || 20
+          rows = client.get("#{server_path(server, suffix: "logs")}?limit=#{options[:all] ? count : 100}").json || []
+          rows = rows.select { |row| row["parent_id"].nil? }.first(count) unless options[:all]
           return print_json(rows) if json?
 
           ui.header("#{server["name"]} Activity")

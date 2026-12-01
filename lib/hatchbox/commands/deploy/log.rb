@@ -19,7 +19,7 @@ module Hatchbox
 
         def call
           log = operation.fetch(resolve_log(nil, kind: Hatchbox::Activity::DEPLOY))
-          return follow_deploy(log["id"]) if options.tail && running?(log)
+          return follow_deploy(log["id"]) if options[:tail] && running?(log)
 
           print_deploy_log(log)
         end

@@ -13,11 +13,11 @@ module Hatchbox
           flags: [["-f", "--force", "terminate the connection instead of canceling its query"]]
 
         def call
-          pid = args.pid
+          pid = args[:pid]
           raise Hatchbox::Error, "#{pid} is not a pid. hatchbox pg:ps lists them." unless pid =~ /\A[0-9]+\z/
 
-          function = options.force ? "pg_terminate_backend" : "pg_cancel_backend"
-          run_sql(record: postgres(args.database), sql: "SELECT #{function}(#{pid.to_i});")
+          function = options[:force] ? "pg_terminate_backend" : "pg_cancel_backend"
+          run_sql(record: postgres(args[:database]), sql: "SELECT #{function}(#{pid.to_i});")
         end
       end
     end

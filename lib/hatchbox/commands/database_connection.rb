@@ -38,16 +38,16 @@ module Hatchbox
       end
 
       def statement_target(engine:, sql:)
-        wanted = options.database
-        return [wanted, sql] unless args.statement
-        return [args.statement, sql] if app.find_database(args.statement, engines: [engine]).any? && Hatchbox.blank?(wanted)
+        wanted = options[:database]
+        return [wanted, sql] unless args[:statement]
+        return [args[:statement], sql] if app.find_database(args[:statement], engines: [engine]).any? && Hatchbox.blank?(wanted)
 
         usage_error("Only one statement at a time. Quote it as one argument.") unless sql.empty?
-        [wanted, args.statement]
+        [wanted, args[:statement]]
       end
 
       def announce_session
-        $stderr.puts(options.dangerous ? color.yellow("Read-write session") : color.dim("Read-only session, pass --dangerous to write"))
+        $stderr.puts(options[:dangerous] ? color.yellow("Read-write session") : color.dim("Read-only session, pass --dangerous to write"))
       end
     end
   end

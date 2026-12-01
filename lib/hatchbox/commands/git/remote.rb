@@ -44,7 +44,7 @@ module Hatchbox
         def call
           Hatchbox::TokenStore.new(prompt: prompt).ensure_token
           slug = Hatchbox.blank?(session.app_flag) ? choose_app : resolve(session.app_flag)
-          remote = options.as || session.remote_flag
+          remote = options[:as] || session.remote_flag
           remote = ask_remote(Hatchbox::RemoteName.guess(slug)) if Hatchbox.blank?(remote)
           Hatchbox::RemoteName.validate(remote)
           return 1 unless replace?(remote: remote, slug: slug)
@@ -58,7 +58,7 @@ module Hatchbox
         private
 
         def choose_app
-          Hatchbox::App::Chooser.new(catalog: session.catalog, prompt: prompt).choose(args.filter)
+          Hatchbox::App::Chooser.new(catalog: session.catalog, prompt: prompt).choose(args[:filter])
         end
 
         def resolve(value)

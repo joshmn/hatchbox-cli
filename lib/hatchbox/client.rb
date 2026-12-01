@@ -8,8 +8,24 @@ module Hatchbox
       @http = Hatchbox::Http.new(base: API_BASE, token: token)
     end
 
-    ["GET", "POST", "PUT", "PATCH", "DELETE"].each do |verb|
-      define_method(verb.downcase) { |path, body: nil| ensure_ok(raw(method: verb, path: path, body: body)) }
+    def get(path, body: nil)
+      ensure_ok(raw(method: "GET", path: path, body: body))
+    end
+
+    def post(path, body: nil)
+      ensure_ok(raw(method: "POST", path: path, body: body))
+    end
+
+    def put(path, body: nil)
+      ensure_ok(raw(method: "PUT", path: path, body: body))
+    end
+
+    def patch(path, body: nil)
+      ensure_ok(raw(method: "PATCH", path: path, body: body))
+    end
+
+    def delete(path, body: nil)
+      ensure_ok(raw(method: "DELETE", path: path, body: body))
     end
 
     def raw(method:, path:, body: nil)

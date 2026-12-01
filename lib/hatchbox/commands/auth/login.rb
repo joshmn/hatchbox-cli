@@ -18,7 +18,7 @@ module Hatchbox
 
         def call
           store = Hatchbox::TokenStore.new(prompt: prompt)
-          token = Hatchbox.blank?(options.token) ? store.ask : options.token
+          token = Hatchbox.blank?(options[:token]) ? store.ask : options[:token]
           accounts = ui.action("Logging in") { store.verify(token) }
           store.save(token)
           puts("Logged in with access to #{formatter.list(accounts.map { |account| account["name"] })}")

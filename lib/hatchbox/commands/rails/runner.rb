@@ -29,13 +29,13 @@ module Hatchbox
           ]
 
         def call
-          usage_error("Pass CODE or --file, not both.") if args.code && options.file
-          usage_error("Must specify CODE or --file.") if Hatchbox.blank?(args.code) && Hatchbox.blank?(options.file)
+          usage_error("Pass CODE or --file, not both.") if args[:code] && options[:file]
+          usage_error("Must specify CODE or --file.") if Hatchbox.blank?(args[:code]) && Hatchbox.blank?(options[:file])
 
-          upload = options.file ? Hatchbox::ScriptUpload.new(path: options.file) : nil
+          upload = options[:file] ? Hatchbox::ScriptUpload.new(path: options[:file]) : nil
           upload&.body
-          command = Hatchbox::RemoteCommand.new(text: "", env: options.env)
-          target = ssh_target(server: options.server)
+          command = Hatchbox::RemoteCommand.new(text: "", env: options[:env])
+          target = ssh_target(server: options[:server])
           script = [target.enter_or_stop, command.exports, runner(upload)].reject { |part| part.empty? }.join("\n")
           ui.action("Running #{upload ? upload.label : "rails runner"} on #{label}") { |step| step.status = "up, #{target.label}" }
           remote = target.ssh(command: target.login_shell(script))
@@ -49,7 +49,7 @@ module Hatchbox
         def runner(upload)
           return upload.receive(launcher: ["bin/rails", "runner"], args: passthru) if upload
 
-          (["exec", "bin/rails", "runner", Shellwords.escape(args.code)] + passthru.map { |arg| Shellwords.escape(arg) }).join(" ")
+          (["exec", "bin/rails", "runner", Shellwords.escape(args[:code])] + passthru.map { |arg| Shellwords.escape(arg) }).join(" ")
         end
       end
     end

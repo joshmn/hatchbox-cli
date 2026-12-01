@@ -12,7 +12,7 @@ module Hatchbox
           aliases: ["domains:delete"]
 
         def call
-          name = args.hostname
+          name = args[:hostname]
           ui.action("Removing #{name} from #{label}") { client.delete(domain_path(name)) }
           0
         end

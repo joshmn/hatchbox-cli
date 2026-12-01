@@ -12,7 +12,7 @@ module Hatchbox
           flags: [JSON_FLAG]
 
         def call
-          row = find_job(args.job)
+          row = find_job(args[:job])
           return print_json(row) if json?
 
           ui.header(row["name"].to_s)

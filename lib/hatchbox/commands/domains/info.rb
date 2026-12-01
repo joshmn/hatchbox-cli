@@ -12,7 +12,7 @@ module Hatchbox
           flags: [JSON_FLAG]
 
         def call
-          name = args.hostname
+          name = args[:hostname]
           row = client.get(domain_path(name)).json || {}
           return print_json(row) if json?
 

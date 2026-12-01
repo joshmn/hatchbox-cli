@@ -24,11 +24,11 @@ module Hatchbox
           examples: ["$ hatchbox run rails console", "Running `rails console` on fpd... up, web-1", "", "$ hatchbox run -- ls -la"]
 
         def call
-          text = (args.command + passthru).join(" ")
+          text = (args[:command] + passthru).join(" ")
           usage_error("Must specify COMMAND.") if text.strip.empty?
 
-          command = Hatchbox::RemoteCommand.new(text: text, env: options.env)
-          target = ssh_target(server: options.server)
+          command = Hatchbox::RemoteCommand.new(text: text, env: options[:env])
+          target = ssh_target(server: options[:server])
           script = [command.exports, script_for(command: command, target: target)].reject { |part| part.empty? }.join("\n")
           ui.action("Running `#{text}` on #{label}") { |step| step.status = "up, #{target.label}" }
           Hatchbox.run(target.ssh(command: target.login_shell(script), tty: tty?))
@@ -37,7 +37,7 @@ module Hatchbox
         private
 
         def tty?
-          !options.no_tty && $stdin.tty? && $stdout.tty?
+          !options[:no_tty] && $stdin.tty? && $stdout.tty?
         end
 
         def script_for(command:, target:)

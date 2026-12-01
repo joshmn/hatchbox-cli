@@ -7,8 +7,7 @@ module Hatchbox
     end
 
     def pages
-      commands = Hatchbox::Registry.commands.reject { |klass| Hatchbox::Registry.source_of(klass) }
-      commands.group_by { |klass| klass.meta[:name].split(":").first }.sort.to_h do |topic, members|
+      Hatchbox::Registry.commands.group_by { |klass| klass.meta[:name].split(":").first }.sort.to_h do |topic, members|
         [File.join(dir, "#{topic}.md"), page(topic: topic, members: members.sort_by { |klass| klass.meta[:name] })]
       end
     end

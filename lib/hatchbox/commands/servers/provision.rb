@@ -12,7 +12,7 @@ module Hatchbox
           flags: [CLUSTER_FLAG, CONFIRM_FLAG, WAIT_FLAG]
 
         def call
-          server = find_server(args.server)
+          server = find_server(args[:server])
           confirm(expected: server["name"].to_s, lines: ["This command will reprovision #{server["name"]}."])
           log_id = (client.post(server_path(server, suffix: "provision")).json || {})["id"]
           queued(message: "Provisioning #{server["name"]}", log_id: log_id)

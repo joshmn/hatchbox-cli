@@ -12,8 +12,8 @@ module Hatchbox
           flags: [CLUSTER_FLAG, JSON_FLAG]
 
         def call
-          server = find_server(args.server)
-          row = client.get(server_path(server, suffix: "firewall_rules/#{args.rule}")).json || {}
+          server = find_server(args[:server])
+          row = client.get(server_path(server, suffix: "firewall_rules/#{args[:rule]}")).json || {}
           return print_json(row) if json?
 
           ui.header("Rule #{row["id"]} on #{server["name"]}")

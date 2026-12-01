@@ -13,7 +13,7 @@ module Hatchbox
           flags: [CLUSTER_FLAG, JSON_FLAG]
 
         def call
-          server = find_server(args.server)
+          server = find_server(args[:server])
           rows = client.pages("#{server_path(server, suffix: "firewall_rules")}?limit=100").flat_map { |page| page }
           return print_json(rows) if json?
 

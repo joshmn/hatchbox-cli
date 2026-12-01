@@ -26,27 +26,27 @@ module Hatchbox
           examples: ["$ hatchbox apps:create my-app --cluster netcup --repo myuser/my-app --git-provider joshmn", "Creating my-app on netcup... done", "set remote production to 14001-my-app for ~/code/my-app in ~/.hatchbox"]
 
         def call
-          name = args.name || session.app_flag
+          name = args[:name] || session.app_flag
           usage_error("Must specify NAME.") if Hatchbox.blank?(name)
           Hatchbox.check_name!(name)
 
           catalog = session.catalog
-          account = catalog.find_account(options.team)
+          account = catalog.find_account(options[:team])
           cluster = pick_cluster(catalog: catalog, account: account)
           body = { "cluster_id" => cluster["id"], "name" => name }
-          body["branch"] = options.branch unless Hatchbox.blank?(options.branch)
-          body["repo_path"] = options.repo unless Hatchbox.blank?(options.repo)
-          body["connected_account_id"] = catalog.find_git_provider(options.git_provider, account: account)["id"] unless Hatchbox.blank?(options.git_provider)
+          body["branch"] = options[:branch] unless Hatchbox.blank?(options[:branch])
+          body["repo_path"] = options[:repo] unless Hatchbox.blank?(options[:repo])
+          body["connected_account_id"] = catalog.find_git_provider(options[:git_provider], account: account)["id"] unless Hatchbox.blank?(options[:git_provider])
           created = ui.action("Creating #{name} on #{cluster["name"]}") { client.post("/apps", body: { "app" => body }).json || {} }
           slug = "#{created["id"]}-#{created["name"] || name}"
-          options.no_remote ? puts(slug) : remember(slug)
+          options[:no_remote] ? puts(slug) : remember(slug)
           0
         end
 
         private
 
         def pick_cluster(catalog:, account:)
-          wanted = options.cluster
+          wanted = options[:cluster]
           clusters = catalog.clusters_for(account)
           return only_cluster(clusters) if Hatchbox.blank?(wanted)
 

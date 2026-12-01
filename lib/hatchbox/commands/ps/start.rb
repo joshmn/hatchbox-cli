@@ -10,7 +10,7 @@ module Hatchbox
           flags: [WAIT_FLAG]
 
         def call
-          process = app.formation.find_process(args.type)
+          process = app.formation.find_process(args[:type])
           data = client.post("/apps/#{app_id}/processes/#{process["id"]}/activation").json || {}
           queued_or_done(message: "Starting #{process["name"]} on #{label}", log_id: data["log_id"], status: "done, it was already on")
         end

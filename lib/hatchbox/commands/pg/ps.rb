@@ -25,7 +25,7 @@ module Hatchbox
               query
             FROM pg_stat_activity
             WHERE query <> '<insufficient privilege>'
-              #{options.verbose ? "" : "AND state <> 'idle'"}
+              #{options[:verbose] ? "" : "AND state <> 'idle'"}
               AND pid <> pg_backend_pid()
               AND datname = current_database()
             ORDER BY query_start DESC;

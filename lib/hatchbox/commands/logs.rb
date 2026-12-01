@@ -38,21 +38,21 @@ module Hatchbox
         ]
 
       def call
-        wanted = args.process
+        wanted = args[:process]
         raise Hatchbox::Error, "logs reads the running app. If #{wanted} is a Hatchbox log id, read it with hatchbox releases:output #{wanted}" if wanted.to_s =~ /\A[0-9]+\z/
 
-        source = options.source
+        source = options[:source]
         raise Hatchbox::Error, "--source takes app or systemd." unless Hatchbox.blank?(source) || SOURCES.include?(source)
 
-        planner = Hatchbox::Logs::Planner.new(session: session, run_id: options.run, server: options.server)
+        planner = Hatchbox::Logs::Planner.new(session: session, run_id: options[:run], server: options[:server])
         Hatchbox::Logs::Reader.new(
-          plans: planner.plans(type: options.process_type || options.ps || wanted),
-          lines: options.num || 100,
-          follow: options.tail || options.follow,
-          since: options.since,
+          plans: planner.plans(type: options[:process_type] || options[:ps] || wanted),
+          lines: options[:num] || 100,
+          follow: options[:tail] || options[:follow],
+          since: options[:since],
           source: source,
-          units_only: options.units,
-          colors: options.force_colors || Hatchbox.color?
+          units_only: options[:units],
+          colors: options[:force_colors] || Hatchbox.color?
         ).run
       end
     end

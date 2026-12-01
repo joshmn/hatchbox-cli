@@ -11,7 +11,7 @@ module Hatchbox
           flags: [["-n", "--num NUM", "number of builds to display", Integer], JSON_FLAG]
 
         def call
-          rows = deploys(options.num || 15)
+          rows = deploys(options[:num] || 15)
           return print_json(rows) if json?
 
           ui.header("#{label} Builds")
@@ -24,11 +24,13 @@ module Hatchbox
         private
 
         def deploys(limit)
-          client.pages("/apps/#{app_id}/logs?limit=100")
-            .lazy
-            .take(MAX_PAGES)
-            .flat_map { |rows| rows.select { |row| Hatchbox::Activity.deploy?(row) } }
-            .first(limit)
+          wanted = limit.to_i
+          found = []
+          client.pages("/apps/#{app_id}/logs?limit=100").each_with_index do |rows, index|
+            found.concat(rows.select { |row| Hatchbox::Activity.deploy?(row) })
+            break if found.length >= wanted || index + 1 >= MAX_PAGES
+          end
+          found.first(wanted)
         end
 
         def columns(row)

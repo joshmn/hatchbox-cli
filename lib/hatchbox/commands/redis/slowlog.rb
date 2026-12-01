@@ -14,10 +14,13 @@ module Hatchbox
           help: ["Redis keeps commands slower than slowlog-log-slower-than, 10ms by default, and only the last slowlog-max-len of them, 128 by default."]
 
         def call
-          entries = with_redis { |connection| guarded { connection.call("SLOWLOG", "GET", (options.num || 10).to_s) } }
+          entries = with_redis { |connection| guarded { connection.call("SLOWLOG", "GET", (options[:num] || 10).to_s) } }
           rows = Array(entries).map { |entry| row(entry) }
           return print_json(rows) if json?
-          return puts("Nothing in the slow log on #{title_for(redis_record)}.") if rows.empty?
+          if rows.empty?
+            puts("Nothing in the slow log on #{title_for(redis_record)}.")
+            return 0
+          end
 
           printer.table(rows: rows, columns: [
             ["ID", ->(row) { row["id"] }],

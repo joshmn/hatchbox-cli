@@ -14,7 +14,7 @@ module Hatchbox
           base = app.web_url
           raise Hatchbox::Error, "#{label} has no domains, or only wildcard ones, so there is nothing to open. Add one with hatchbox domains:add." unless base
 
-          url = "#{base.chomp("/")}/#{args.path.to_s.sub(%r{\A/}, "")}"
+          url = "#{base.chomp("/")}/#{args[:path].to_s.sub(%r{\A/}, "")}"
           ui.action("Opening #{url}") { Hatchbox.browse(url) }
           0
         end

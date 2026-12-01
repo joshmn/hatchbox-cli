@@ -30,14 +30,14 @@ module Hatchbox
           ]
 
         def call
-          usage_error("Must specify --file.") if Hatchbox.blank?(options.file)
+          usage_error("Must specify --file.") if Hatchbox.blank?(options[:file])
 
-          upload = Hatchbox::ScriptUpload.new(path: options.file)
+          upload = Hatchbox::ScriptUpload.new(path: options[:file])
           upload.body
-          command = Hatchbox::RemoteCommand.new(text: "", env: options.env)
-          target = ssh_target(server: options.server)
+          command = Hatchbox::RemoteCommand.new(text: "", env: options[:env])
+          target = ssh_target(server: options[:server])
           launcher = (upload.interpreter || ["bash"]).map { |word| Shellwords.escape(word) }
-          script = [command.exports, target.enter(separator: ""), upload.receive(launcher: launcher, args: args.script_args + passthru)].reject { |part| part.empty? }.join("\n")
+          script = [command.exports, target.enter(separator: ""), upload.receive(launcher: launcher, args: args[:script_args] + passthru)].reject { |part| part.empty? }.join("\n")
           ui.action("Running #{upload.label} on #{label}") { |step| step.status = "up, #{target.label}" }
           upload.with_input { |path| Hatchbox.run(target.ssh(command: target.login_shell(script)), input: path) }
         end

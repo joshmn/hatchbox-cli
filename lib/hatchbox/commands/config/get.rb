@@ -13,7 +13,7 @@ module Hatchbox
           ]
 
         def call
-          key = args.key.upcase
+          key = args[:key].upcase
           raise Hatchbox::Error, "#{key} is set on #{label}, but Hatchbox never returns config var values." if app.env_var_names.include?(key)
 
           raise Hatchbox::Error, "#{key} is not set on #{label}."

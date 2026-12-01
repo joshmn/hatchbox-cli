@@ -12,7 +12,7 @@ module Hatchbox
           aliases: ["cron:destroy", "cron:delete"]
 
         def call
-          row = find_job(args.job)
+          row = find_job(args[:job])
           ui.action("Removing #{row["name"]} from #{label}") { client.delete("/apps/#{app_id}/cron_jobs/#{row["id"]}") }
           0
         end

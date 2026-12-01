@@ -15,7 +15,7 @@ module Hatchbox
           ]
 
         def call
-          show_log(operation.fetch(resolve_log(args.release)))
+          show_log(operation.fetch(resolve_log(args[:release])))
         end
       end
     end

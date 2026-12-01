@@ -10,7 +10,7 @@ module Hatchbox
 
         private
 
-        def redis(wanted = args.database)
+        def redis(wanted = args[:database])
           attached(wanted, engines: ["redis"])
         end
 

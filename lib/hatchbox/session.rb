@@ -10,7 +10,7 @@ module Hatchbox
     end
 
     def config
-      @config ||= Hatchbox::Config.new(store: Hatchbox::Store.new, root: Hatchbox::ProjectRoot.find)
+      @config ||= Hatchbox::Config.new(store: Hatchbox::ConfigStore.new, root: Hatchbox::ProjectRoot.find)
     end
 
     def target

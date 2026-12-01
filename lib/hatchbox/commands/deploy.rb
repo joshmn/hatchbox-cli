@@ -25,7 +25,7 @@ module Hatchbox
         ]
 
       def call
-        sha = options.sha
+        sha = options[:sha]
         ref = Hatchbox.blank?(sha) ? app.details["branch"] : sha[0, 7]
         log_id = nil
         ui.action("Deploying #{ref} to #{label}") do |step|
@@ -34,7 +34,7 @@ module Hatchbox
 
           step.status = "queued, release #{log_id}"
         end
-        return follow_deploy(log_id) if options.tail
+        return follow_deploy(log_id) if options[:tail]
 
         ui.note("Follow it with hatchbox deploy:log --tail")
         0

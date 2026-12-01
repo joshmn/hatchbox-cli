@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Hatchbox
-  class Store
+  class ConfigStore
     PATH = File.join(Dir.home, ".hatchbox")
 
     attr_reader :path

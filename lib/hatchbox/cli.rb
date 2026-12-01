@@ -25,7 +25,6 @@ module Hatchbox
     end
 
     def call
-      Hatchbox::Plugins.load
       flags = Hatchbox::GlobalFlags.new(argv).parse
       rest = flags.rest
       name = rest.shift
@@ -49,13 +48,6 @@ module Hatchbox
       return code if code.is_a?(Integer)
 
       code == false ? 1 : 0
-    rescue Hatchbox::Error, Errno::EPIPE
-      raise
-    rescue StandardError => e
-      source = Hatchbox::Registry.source_of(command)
-      raise unless source
-
-      raise Hatchbox::Error, "#{command.meta[:name]} crashed in the #{source} plugin: #{e.class}: #{e.message}\n#{Array(e.backtrace).first}"
     end
 
     def help(name)

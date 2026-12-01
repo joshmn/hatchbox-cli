@@ -5,10 +5,40 @@ module Hatchbox
     module Context
       private
 
-      [:client, :app, :app_id, :config, :prompt].each { |name| define_method(name) { session.public_send(name) } }
+      def client
+        session.client
+      end
 
-      { ui: Hatchbox::Ui, printer: Hatchbox::Printer, formatter: Hatchbox::Formatter, color: Hatchbox::Color }.each do |name, helper|
-        define_method(name) { helper }
+      def app
+        session.app
+      end
+
+      def app_id
+        session.app_id
+      end
+
+      def config
+        session.config
+      end
+
+      def prompt
+        session.prompt
+      end
+
+      def ui
+        Hatchbox::Ui
+      end
+
+      def printer
+        Hatchbox::Printer
+      end
+
+      def formatter
+        Hatchbox::Formatter
+      end
+
+      def color
+        Hatchbox::Color
       end
 
       def label

@@ -13,7 +13,7 @@ module Hatchbox
 
         def call
           catalog = session.catalog
-          accounts = Hatchbox.blank?(options.team) ? catalog.accounts : [catalog.find_account(options.team)]
+          accounts = Hatchbox.blank?(options[:team]) ? catalog.accounts : [catalog.find_account(options[:team])]
           grouped = catalog.entries.group_by { |row| row[:account_record]["id"].to_s }
           groups = accounts.map { |account| [account, grouped.fetch(account["id"].to_s, [])] }.reject { |_account, rows| rows.empty? }
           return print_json(groups.flat_map { |_account, rows| rows.map { |row| row[:record].merge("account" => row[:account]) } }) if json?

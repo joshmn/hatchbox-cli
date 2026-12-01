@@ -17,8 +17,8 @@ module Hatchbox
           ]
 
         def call
-          command = args.command
-          target = ssh_target(server: options.server)
+          command = args[:command]
+          target = ssh_target(server: options[:server])
           $stderr.puts("Connecting to #{target.label} on #{label}...") if command.nil?
           script = "#{target.enter(separator: "; ")}#{command || "exec ${SHELL:-/bin/bash} -l"}"
           Hatchbox.run(target.ssh(command: script, tty: command.nil?, extra: passthru))

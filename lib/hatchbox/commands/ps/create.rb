@@ -15,7 +15,7 @@ module Hatchbox
 
         def call
           body = process_body
-          body["name"] = args.name if args.name && Hatchbox.blank?(body["name"])
+          body["name"] = args[:name] if args[:name] && Hatchbox.blank?(body["name"])
           usage_error("Must specify NAME.") if Hatchbox.blank?(body["name"])
           usage_error("Must specify --start, the command that runs.") if Hatchbox.blank?(body["start_command"])
           usage_error("Must specify --roles or --server, so Hatchbox knows where to run it.") if Array(body["roles"]).empty? && Hatchbox.blank?(body["server_id"])

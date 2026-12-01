@@ -10,7 +10,7 @@ module Hatchbox
           flags: [[nil, "--confirm TYPE", "the process name, to skip the prompt"], WAIT_FLAG]
 
         def call
-          process = app.formation.find_process(args.type)
+          process = app.formation.find_process(args[:type])
           name = process["name"].to_s
           confirm(expected: name, lines: ["This command will destroy #{name} on #{label}."])
           log_id = (client.delete("/apps/#{app_id}/processes/#{process["id"]}").json || {})["id"]

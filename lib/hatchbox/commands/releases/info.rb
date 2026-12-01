@@ -14,7 +14,7 @@ module Hatchbox
           ]
 
         def call
-          log = operation.fetch(resolve_log(args.release))
+          log = operation.fetch(resolve_log(args[:release]))
           return print_json(log) if json?
 
           ui.header("Release #{log["id"]}")

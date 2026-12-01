@@ -15,7 +15,7 @@ module Hatchbox
           examples: ["$ hatchbox redis:timeout", "$ hatchbox redis:timeout --seconds 60"]
 
         def call
-          seconds = options.seconds
+          seconds = options[:seconds]
           raise Hatchbox::Error, "#{seconds} is not a number of seconds." if seconds && seconds !~ /\A[0-9]+\z/
 
           show_or_set(name: "timeout", value: seconds, verb: "Setting the idle timeout to #{seconds}s", shown: ->(current) { current.to_i.zero? ? "0, so idle connections stay open" : "#{current}s" })

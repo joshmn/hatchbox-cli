@@ -27,9 +27,9 @@ module Hatchbox
           examples: ["$ hatchbox pg:psql", "$ hatchbox pg:psql -c 'select count(*) from users'", "$ hatchbox pg:psql RED_DATABASE_URL --dangerous"]
 
         def call
-          wanted, sql = statement_target(engine: "postgresql", sql: options.command.to_s.sub(/\A=/, ""))
+          wanted, sql = statement_target(engine: "postgresql", sql: options[:command].to_s.sub(/\A=/, ""))
           record = postgres(wanted)
-          return print_url(record) if options.url
+          return print_url(record) if options[:url]
 
           open_psql(record: record, sql: sql)
         end
@@ -41,9 +41,9 @@ module Hatchbox
             announce_session
             argv = ["psql", "-h", host, "-p", port, "-U", database.user, "-d", database.name]
             argv.concat(["-c", sql]) unless Hatchbox.blank?(sql)
-            argv.concat(["-f", options.file]) unless Hatchbox.blank?(options.file)
+            argv.concat(["-f", options[:file]]) unless Hatchbox.blank?(options[:file])
             argv.concat(passthru)
-            Hatchbox.run(argv, env: pg_environment(database: database, dangerous: options.dangerous))
+            Hatchbox.run(argv, env: pg_environment(database: database, dangerous: options[:dangerous]))
           end
         end
       end

@@ -24,7 +24,7 @@ module Hatchbox
 
           def call
             record = one_database
-            return dump(record) if options.dump
+            return dump(record) if options[:dump]
 
             backup = latest_backup(record)
             return offer_dump(record) unless backup
@@ -80,8 +80,8 @@ module Hatchbox
           end
 
           def output_for(name)
-            output = options.output || name
-            raise Hatchbox::Error, "#{output} already exists. Pick another name with --output." if File.exist?(output) && options.output.nil?
+            output = options[:output] || name
+            raise Hatchbox::Error, "#{output} already exists. Pick another name with --output." if File.exist?(output) && options[:output].nil?
 
             output
           end

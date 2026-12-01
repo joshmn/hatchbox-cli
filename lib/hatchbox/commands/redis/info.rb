@@ -13,7 +13,7 @@ module Hatchbox
           help: ["hatchbox redis:stats asks Redis itself for memory, clients and hit rate."]
 
         def call
-          pool = args.database.nil? ? app.databases.select { |record| record["engine"] == "redis" } : [redis]
+          pool = args[:database].nil? ? app.databases.select { |record| record["engine"] == "redis" } : [redis]
           return puts("No Redis database is attached to #{label}.") if pool.empty?
 
           pool.each_with_index do |record, index|

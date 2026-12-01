@@ -22,11 +22,11 @@ module Hatchbox
           examples: ["$ hatchbox run:detached rake db:backfill", "Running `rake db:backfill` on fpd... done, run 20260919150405", "Run hatchbox logs --app fpd --run 20260919150405 to view the output."]
 
         def call
-          text = (args.command + passthru).join(" ")
+          text = (args[:command] + passthru).join(" ")
           usage_error("Must specify COMMAND.") if text.strip.empty?
 
-          command = Hatchbox::RemoteCommand.new(text: text, env: options.env)
-          target = ssh_target(server: options.server)
+          command = Hatchbox::RemoteCommand.new(text: text, env: options[:env])
+          target = ssh_target(server: options[:server])
           run_id = Time.now.utc.strftime("%Y%m%d%H%M%S")
           script = script_for(command: command, target: target, ident: Hatchbox::Logs::Planner.run_ident(app: app, run_id: run_id))
           code = nil

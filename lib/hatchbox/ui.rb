@@ -142,7 +142,7 @@ module Hatchbox
       def emit(message, color:)
         rows = message.to_s.split("\n")
         rows = [""] if rows.empty?
-        rows.each { |row| $stderr.puts(Hatchbox::Color.public_send(color, "#{PREFIX}#{row}".rstrip, io: $stderr)) }
+        rows.each { |row| $stderr.puts(Hatchbox::Color.paint("#{PREFIX}#{row}".rstrip, code: Hatchbox::Color::CODES.fetch(color), io: $stderr)) }
       end
     end
   end

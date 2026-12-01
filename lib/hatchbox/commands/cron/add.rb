@@ -17,7 +17,7 @@ module Hatchbox
           examples: ["$ hatchbox cron:add bin/rails sync:nightly --at '0 0 * * *' --name 'Nightly sync'", "Adding Nightly sync to fpd... done"]
 
         def call
-          command = (args.command + passthru).join(" ")
+          command = (args[:command] + passthru).join(" ")
           usage_error("Must specify COMMAND.") if command.strip.empty?
 
           body = cron_body.merge("command" => command)

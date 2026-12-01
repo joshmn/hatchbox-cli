@@ -33,12 +33,12 @@ module Hatchbox
           ]
 
         def call
-          archive = args.file
+          archive = args[:file]
           archive_format(archive)
-          target = args.target
+          target = args[:target]
           jobs = job_count
           prepare_target(target)
-          restore_archive(target: target, archive: archive, jobs: jobs, skip_data: tables(options.exclude_table_data))
+          restore_archive(target: target, archive: archive, jobs: jobs, skip_data: tables(options[:exclude_table_data]))
         end
       end
     end

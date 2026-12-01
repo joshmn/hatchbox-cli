@@ -38,7 +38,7 @@ module Hatchbox
           examples: ["$ hatchbox redis:keyspace-notifications", "$ hatchbox redis:keyspace-notifications --config Ex", "$ hatchbox redis:keyspace-notifications --config ''"]
 
         def call
-          value = options.config
+          value = options[:config]
           bad = value.to_s.chars.uniq.reject { |char| CLASSES.include?(char) }
           raise Hatchbox::Error, "Keyspace notifications don't take #{bad.join(", ")}. hatchbox help redis:keyspace-notifications lists what they do take." if bad.any?
 

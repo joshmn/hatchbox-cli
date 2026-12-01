@@ -5,13 +5,12 @@ module Hatchbox
     def initialize(flags:, values:)
       @flags = flags
       @values = values
-      flags.each { |flag| define_reader(flag) }
     end
 
     def [](key)
       raise ArgumentError, "This command has no --#{key.to_s.tr("_", "-")} flag." unless flags.any? { |flag| flag.key == key }
 
-      public_send(key)
+      read(key)
     end
 
     def key?(key)
@@ -19,9 +18,10 @@ module Hatchbox
     end
 
     def fetch(key, default: nil)
-      return default unless respond_to?(key)
+      flag = flags.find { |f| f.key == key }
+      return default unless flag
 
-      public_send(key)
+      read(key)
     end
 
     def fields_for(map)
@@ -32,8 +32,9 @@ module Hatchbox
 
     attr_reader :flags, :values
 
-    def define_reader(flag)
-      define_singleton_method(flag.key) { values.fetch(flag.key) { flag.many? ? [] : nil } }
+    def read(key)
+      flag = flags.find { |f| f.key == key }
+      values.fetch(key) { flag.many? ? [] : nil }
     end
   end
 end

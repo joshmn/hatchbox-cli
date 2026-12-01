@@ -14,7 +14,7 @@ module Hatchbox
             help: ["Without BACKUP_ID, shows the most recent backup."]
 
           def call
-            log_id = args.backup
+            log_id = args[:backup]
             log_id = latest_id if Hatchbox.blank?(log_id)
             log = operation.fetch(log_id)
             ui.header("Backup #{log["id"]}")
@@ -26,7 +26,7 @@ module Hatchbox
           private
 
           def latest_id
-            latest = backup_logs(backed_up(options.database)).first
+            latest = backup_logs(backed_up(options[:database])).first
             raise Hatchbox::Error, "No backups on record." unless latest
 
             latest["id"]

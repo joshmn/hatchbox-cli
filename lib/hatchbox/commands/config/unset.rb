@@ -11,7 +11,7 @@ module Hatchbox
           aliases: ["config:remove"]
 
         def call
-          names = args.keys.map { |name| Hatchbox::EnvVarName.clean(name) }
+          names = args[:keys].map { |name| Hatchbox::EnvVarName.clean(name) }
           ui.action("Unsetting #{names.join(", ")} on #{label}") { client.delete("/apps/#{app_id}/env_vars", body: { "env_vars" => names }) }
           0
         end

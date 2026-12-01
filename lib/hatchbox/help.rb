@@ -19,7 +19,6 @@ module Hatchbox
       "firewall" => "manage a server's firewall rules",
       "git" => "save apps as remotes for this repo, list git providers",
       "mysql" => "open a mysql shell to the app's MySQL database",
-      "plugins" => "install and uninstall plugins that add commands",
       "redis" => "manage Redis databases",
       "rails" => "run Ruby on a server with the app loaded",
       "remotes" => "list the remotes saved for this repo",

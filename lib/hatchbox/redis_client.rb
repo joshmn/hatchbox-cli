@@ -48,7 +48,7 @@ module Hatchbox
     attr_reader :database, :host, :port, :socket
 
     def connect
-      tcp = Socket.tcp(host, port.to_i, connect_timeout: CONNECT_SECONDS)
+      tcp = TCPSocket.new(host, port.to_i, connect_timeout: CONNECT_SECONDS)
       tcp.timeout = READ_SECONDS if tcp.respond_to?(:timeout=)
       return tcp unless database.scheme == "rediss"
 

@@ -21,16 +21,16 @@ module Hatchbox
           examples: ["$ hatchbox firewall:add web-1 9000 --from 203.0.113.0/24 --description 'Metrics scraper'", "Allowing port 9000 from 203.0.113.0/24 on web-1... done"]
 
         def call
-          server = find_server(args.server)
-          port = args.port
+          server = find_server(args[:server])
+          port = args[:port]
           raise Hatchbox::Error, "#{port} is not a port." unless port =~ /\A[0-9]+\z/ && port.to_i <= MAX_PORT
 
-          action = options.deny ? "deny" : "allow"
+          action = options[:deny] ? "deny" : "allow"
           body = { "port" => port.to_i, "action" => action }
-          body["from"] = options.from unless Hatchbox.blank?(options.from)
-          body["description"] = options.description unless Hatchbox.blank?(options.description)
+          body["from"] = options[:from] unless Hatchbox.blank?(options[:from])
+          body["description"] = options[:description] unless Hatchbox.blank?(options[:description])
           data = client.post(server_path(server, suffix: "firewall_rules"), body: { "firewall_rule" => body }).json || {}
-          message = "#{action == "deny" ? "Denying" : "Allowing"} port #{port} from #{options.from || "anywhere"} on #{server["name"]}"
+          message = "#{action == "deny" ? "Denying" : "Allowing"} port #{port} from #{options[:from] || "anywhere"} on #{server["name"]}"
           queued_or_done(message: message, log_id: data["log_id"])
         end
       end

@@ -12,7 +12,7 @@ module Hatchbox
           aliases: ["pg:credentials"]
 
         def call
-          record = postgres(args.database)
+          record = postgres(args[:database])
           text = connection_text(record)
           database = Hatchbox::Database.new(text)
           puts("Connection information for #{record["name"]}.")

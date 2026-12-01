@@ -10,11 +10,11 @@ module Hatchbox
 
       def call
         log = operation.fetch(resolve_log(nil, kind: Hatchbox::Activity::DEPLOY))
-        return print_json(options.long ? log : without_output(log)) if json?
+        return print_json(options[:long] ? log : without_output(log)) if json?
 
         ui.header("#{label} deploy #{log["id"]}")
         Hatchbox::ReleaseSummary.show(log)
-        return failed?(log) ? 1 : 0 unless options.long
+        return failed?(log) ? 1 : 0 unless options[:long]
 
         puts
         print_deploy_log(log)

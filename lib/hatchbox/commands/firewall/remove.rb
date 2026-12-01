@@ -13,9 +13,9 @@ module Hatchbox
           flags: [CLUSTER_FLAG, WAIT_FLAG]
 
         def call
-          server = find_server(args.server)
-          log_id = (client.delete(server_path(server, suffix: "firewall_rules/#{args.rule}")).json || {})["id"]
-          queued(message: "Removing rule #{args.rule} from #{server["name"]}", log_id: log_id)
+          server = find_server(args[:server])
+          log_id = (client.delete(server_path(server, suffix: "firewall_rules/#{args[:rule]}")).json || {})["id"]
+          queued(message: "Removing rule #{args[:rule]} from #{server["name"]}", log_id: log_id)
         end
       end
     end

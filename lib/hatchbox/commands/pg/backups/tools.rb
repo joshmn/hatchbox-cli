@@ -25,7 +25,7 @@ module Hatchbox
           end
 
           def one_database
-            backed_up(args.database)
+            backed_up(args[:database])
           end
         end
       end

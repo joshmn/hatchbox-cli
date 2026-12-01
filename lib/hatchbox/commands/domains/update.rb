@@ -11,8 +11,8 @@ module Hatchbox
           args: { hostname: "HOSTNAME", new_hostname: "NEWHOSTNAME" }
 
         def call
-          old = args.hostname
-          name = args.new_hostname
+          old = args[:hostname]
+          name = args[:new_hostname]
           ui.action("Renaming #{old} to #{name} on #{label}") { client.patch(domain_path(old), body: { "domain" => { "name" => name } }) }
           0
         end

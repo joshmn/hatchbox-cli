@@ -28,9 +28,9 @@ module Hatchbox
           examples: ["$ hatchbox mysql:cli", "$ hatchbox mysql:cli -c 'select count(*) from users'"]
 
         def call
-          wanted, sql = statement_target(engine: "mysql", sql: options.command.to_s.sub(/\A=/, ""))
+          wanted, sql = statement_target(engine: "mysql", sql: options[:command].to_s.sub(/\A=/, ""))
           record = attached(wanted, engines: ["mysql"])
-          return print_url(record) if options.url
+          return print_url(record) if options[:url]
 
           open_mysql(record: record, sql: sql)
         end
@@ -58,7 +58,7 @@ module Hatchbox
         def mysql_command(database:, host:, port:, defaults:, sql:)
           argv = ["mysql", "--defaults-extra-file=#{defaults}", "-h", host, "-P", port, "-u", database.user]
           argv << "--ssl-mode=REQUIRED" if database.sslmode.start_with?("require", "verify")
-          argv << "--init-command=SET SESSION TRANSACTION READ ONLY" unless options.dangerous
+          argv << "--init-command=SET SESSION TRANSACTION READ ONLY" unless options[:dangerous]
           argv.concat(["-e", sql]) unless Hatchbox.blank?(sql)
           argv.concat(passthru)
           argv << database.name unless database.name.empty?

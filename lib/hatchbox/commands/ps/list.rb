@@ -17,7 +17,7 @@ module Hatchbox
 
         def call
           formation = app.formation
-          pool = args.types.empty? ? app.processes : args.types.map { |name| formation.find_process(name) }
+          pool = args[:types].empty? ? app.processes : args[:types].map { |name| formation.find_process(name) }
           pool = pool.sort_by { |row| row["name"].to_s }
           return print_json(pool.map { |row| row.merge("servers" => servers_json(formation: formation, process: row)) }) if json?
           return puts("No processes on #{label}. Add one with hatchbox ps:create.") if pool.empty?

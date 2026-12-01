@@ -11,7 +11,7 @@ module Hatchbox
           args: { hostname: "HOSTNAME" }
 
         def call
-          name = args.hostname
+          name = args[:hostname]
           ui.action("Adding #{name} to #{label}") { client.post("/apps/#{app_id}/domains", body: { "domain" => { "name" => name } }) }
           ips = targets
           ui.warning("Point #{name} at #{formatter.list(ips)} wherever its DNS is hosted.") if ips.any?

@@ -11,7 +11,7 @@ module Hatchbox
           help: ["BUILD is an id from hatchbox builds. It defaults to the latest deploy."]
 
         def call
-          log = operation.fetch(resolve_log(args.build, kind: Hatchbox::Activity::DEPLOY))
+          log = operation.fetch(resolve_log(args[:build], kind: Hatchbox::Activity::DEPLOY))
           return print_json(log) if json?
 
           ui.header("Build #{log["id"]}")

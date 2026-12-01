@@ -11,9 +11,9 @@ module Hatchbox
           flags: [WAIT_FLAG]
 
         def call
-          return restart_all if args.type.nil?
+          return restart_all if args[:type].nil?
 
-          process = app.formation.find_process(args.type)
+          process = app.formation.find_process(args[:type])
           log_id = (client.post("/apps/#{app_id}/processes/#{process["id"]}/restart").json || {})["id"]
           queued(message: "Restarting #{process["name"]} on #{label}", log_id: log_id)
         end

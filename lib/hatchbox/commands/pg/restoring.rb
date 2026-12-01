@@ -41,7 +41,7 @@ module Hatchbox
         private
 
         def job_count
-          jobs = (options.jobs || JOBS).to_i
+          jobs = (options[:jobs] || JOBS).to_i
           raise Hatchbox::Error, "--jobs must be a whole number of at least 1." unless jobs.positive?
 
           jobs
@@ -52,16 +52,16 @@ module Hatchbox
         end
 
         def prepare_target(target)
-          options.data_only ? check_schema(target) : create(target)
+          options[:data_only] ? check_schema(target) : create(target)
         end
 
         def restore_archive(target:, archive:, jobs:, skip_data: [])
           jobs = 1 if archive_format(archive) == :tar
           Dir.mktmpdir("hatchbox-restore") do |tmp|
             list, dropped = skip_data.any? ? toc_without_data(archive: archive, patterns: skip_data, path: File.join(tmp, "toc.list")) : [nil, 0]
-            sections = options.data_only ? ["data"] : ["data", "post-data"]
+            sections = options[:data_only] ? ["data"] : ["data", "post-data"]
             total = entries(archive: archive, sections: sections) - dropped
-            if options.data_only
+            if options[:data_only]
               restore_data(target: target, archive: archive, jobs: jobs, list: list, total: total)
             else
               restore_all(target: target, archive: archive, jobs: jobs, list: list, total: total)

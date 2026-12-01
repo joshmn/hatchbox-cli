@@ -5,8 +5,28 @@ module Hatchbox
     CODES = { red: 31, green: 32, yellow: 33, cyan: 36, dim: 90, bold: 1 }.freeze
 
     class << self
-      CODES.each do |name, code|
-        define_method(name) { |text, io: $stdout, force: false| paint(text, code: code, io: io, force: force) }
+      def red(text, io: $stdout, force: false)
+        paint(text, code: CODES[:red], io: io, force: force)
+      end
+
+      def green(text, io: $stdout, force: false)
+        paint(text, code: CODES[:green], io: io, force: force)
+      end
+
+      def yellow(text, io: $stdout, force: false)
+        paint(text, code: CODES[:yellow], io: io, force: force)
+      end
+
+      def cyan(text, io: $stdout, force: false)
+        paint(text, code: CODES[:cyan], io: io, force: force)
+      end
+
+      def dim(text, io: $stdout, force: false)
+        paint(text, code: CODES[:dim], io: io, force: force)
+      end
+
+      def bold(text, io: $stdout, force: false)
+        paint(text, code: CODES[:bold], io: io, force: force)
       end
 
       def paint(text, code:, io: $stdout, force: false)

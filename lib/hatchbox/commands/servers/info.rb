@@ -12,7 +12,7 @@ module Hatchbox
           flags: [CLUSTER_FLAG, JSON_FLAG]
 
         def call
-          server = client.get(server_path(find_server(args.server))).json || {}
+          server = client.get(server_path(find_server(args[:server]))).json || {}
           return print_json(server) if json?
 
           ui.header(server["name"].to_s)

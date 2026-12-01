@@ -2,7 +2,7 @@
 
 module Hatchbox
   class TokenStore
-    def initialize(prompt: Hatchbox::Prompt.new, store: Hatchbox::Store.new)
+    def initialize(prompt: Hatchbox::Prompt.new, store: Hatchbox::ConfigStore.new)
       @prompt = prompt
       @store = store
     end

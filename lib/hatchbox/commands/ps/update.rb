@@ -14,7 +14,7 @@ module Hatchbox
           examples: ["$ hatchbox ps:update worker --start 'bundle exec sidekiq -c 10'", "Updating worker on fpd... done"]
 
         def call
-          process = app.formation.find_process(args.type)
+          process = app.formation.find_process(args[:type])
           body = process_body
           usage_error("Nothing to change. See hatchbox help ps:update.") if body.empty?
 

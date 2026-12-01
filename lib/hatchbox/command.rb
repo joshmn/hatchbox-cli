@@ -86,7 +86,7 @@ module Hatchbox
     end
 
     def positional_app
-      args.app if meta[:args].any? { |spec| spec.name == :app }
+      args[:app] if meta[:args].any? { |spec| spec.name == :app }
     end
 
     def usage_error(message)

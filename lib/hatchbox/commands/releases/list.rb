@@ -10,8 +10,8 @@ module Hatchbox
           help: ["hatchbox releases:output reads any id listed here."]
 
         def call
-          limit = options.num || 15
-          rows = client.get("/apps/#{app_id}/logs?page=#{options.page || 1}&limit=#{limit}").json || []
+          limit = options[:num] || 15
+          rows = client.get("/apps/#{app_id}/logs?page=#{options[:page] || 1}&limit=#{limit}").json || []
           return print_json(rows) if json?
 
           current = rows.find { |row| Hatchbox::Activity.deploy?(row) && row["state"] == "completed" }

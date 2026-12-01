@@ -12,7 +12,7 @@ module Hatchbox
           help: ["Any remote this repo has pointing at the app is updated to the new name."]
 
         def call
-          new_name = args.new_name
+          new_name = args[:new_name]
           Hatchbox.check_name!(new_name)
 
           old = app.name

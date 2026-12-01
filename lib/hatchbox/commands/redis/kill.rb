@@ -13,7 +13,7 @@ module Hatchbox
           flags: [DIRECT_FLAG]
 
         def call
-          id = args.client
+          id = args[:client]
           raise Hatchbox::Error, "#{id} is not a client ID. hatchbox redis:clients lists them." unless id =~ /\A[0-9]+\z/
 
           with_redis do |connection|

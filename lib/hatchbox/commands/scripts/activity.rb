@@ -16,8 +16,8 @@ module Hatchbox
           ]
 
         def call
-          script = args.script
-          rows = client.get("/scripts/#{URI.encode_www_form_component(script)}/logs?limit=#{options.num || 20}").json || []
+          script = args[:script]
+          rows = client.get("/scripts/#{URI.encode_www_form_component(script)}/logs?limit=#{options[:num] || 20}").json || []
           return print_json(rows) if json?
 
           ui.header("Script #{script} Activity")
