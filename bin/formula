@@ -1,0 +1,54 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+version, checksums = ARGV
+abort("usage: bin/formula VERSION CHECKSUMS_FILE") unless version && checksums
+
+sums = File.readlines(checksums, chomp: true).to_h { |line| line.split.reverse }
+repo = "https://github.com/joshmn/hatchbox-cli"
+
+asset = lambda do |platform|
+  file = "hatchbox_#{version}_#{platform}.tar.gz"
+  sha = sums.fetch(file) { abort("no checksum for #{file} in #{checksums}") }
+  { url: "#{repo}/releases/download/v#{version}/#{file}", sha: sha }
+end
+
+darwin_arm64 = asset.call("darwin_arm64")
+linux_arm64 = asset.call("linux_arm64")
+linux_amd64 = asset.call("linux_amd64")
+
+puts <<~RUBY
+  class Hatchbox < Formula
+    desc "Heroku-style command line for Hatchbox"
+    homepage "#{repo}"
+    version "#{version}"
+    license "MIT"
+
+    on_macos do
+      depends_on arch: :arm64
+
+      url "#{darwin_arm64[:url]}"
+      sha256 "#{darwin_arm64[:sha]}"
+    end
+
+    on_linux do
+      on_arm do
+        url "#{linux_arm64[:url]}"
+        sha256 "#{linux_arm64[:sha]}"
+      end
+
+      on_intel do
+        url "#{linux_amd64[:url]}"
+        sha256 "#{linux_amd64[:sha]}"
+      end
+    end
+
+    def install
+      bin.install "hatchbox"
+    end
+
+    test do
+      assert_match "hatchbox/\#{version}", shell_output("\#{bin}/hatchbox --version")
+    end
+  end
+RUBY

@@ -4,7 +4,13 @@ A Heroku-style command line for [Hatchbox](https://hatchbox.io/?utm_source=hatch
 
 ## Installation
 
-hatchbox is a single binary. Grab the one for your machine from the [latest release](https://github.com/joshmn/hatchbox-cli/releases/latest) (`darwin_arm64`, `linux_amd64` or `linux_arm64`) and put it on your PATH:
+With Homebrew (Apple silicon Macs, and Linux on amd64 or arm64):
+
+```bash
+brew install joshmn/tap/hatchbox
+```
+
+Or without it, hatchbox is a single binary. Grab the one for your machine from the [latest release](https://github.com/joshmn/hatchbox-cli/releases/latest) (`darwin_arm64`, `linux_amd64` or `linux_arm64`) and put it on your PATH:
 
 ```bash
 version=2.0.0
