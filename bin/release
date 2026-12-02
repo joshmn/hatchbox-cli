@@ -3,11 +3,18 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-version="${1:-minor}"
+version="minor"
+confirm=1
+for arg in "$@"; do
+  case "$arg" in
+    -y|--yes) confirm=0 ;;
+    *) version="$arg" ;;
+  esac
+done
 version_file="lib/hatchbox/version.rb"
 
 if [ "$version" = "-h" ] || [ "$version" = "--help" ]; then
-  echo "usage: bin/release [patch|minor|major|VERSION] (defaults to minor)"
+  echo "usage: bin/release [patch|minor|major|VERSION] [-y] (defaults to minor)"
   exit 0
 fi
 
@@ -54,6 +61,19 @@ if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
   exit 1
 fi
 
+if [ "$confirm" = 1 ]; then
+  if [ "$current" = "$version" ]; then
+    prompt="release $version as it is in version.rb? [y/N] "
+  else
+    prompt="bump $current to $version and release it? [y/N] "
+  fi
+  read -r -p "$prompt" answer
+  case "$answer" in
+    y|Y|yes) ;;
+    *) echo "ok, not releasing"; exit 1 ;;
+  esac
+fi
+
 if [ "$current" = "$version" ]; then
   echo "releasing $version as it is in version.rb"
   echo "running tests"
@@ -85,4 +105,5 @@ echo "pushing main and v$version"
 git push origin main
 git push origin "v$version"
 
-echo "done, github actions will take it from here"
+echo "done, github actions will build the binaries and publish the release"
+echo "watch it at https://github.com/joshmn/hatchbox-cli/actions/workflows/release.yml"

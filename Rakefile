@@ -100,4 +100,10 @@ task binary: [:smoke, "plugin:host"] do
   puts("#{output} matches ruby on #{checks.length} checks and runs the example plugin")
 end
 
+Rake::Task["release"].clear
+desc "bump the version, tag it and push so github actions publishes the release (rake release[patch|minor|major|VERSION])"
+task :release, [:version] do |_task, args|
+  sh("bin/release", *[args[:version]].compact)
+end
+
 task(default: [:smoke, :build])
