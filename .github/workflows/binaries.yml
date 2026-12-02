@@ -1,0 +1,112 @@
+name: Binaries
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  SPINEL_REF: 7b4241d5831e67756707a94b718b1078bc708a5e
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - runner: macos-15
+            os: darwin
+            arch: arm64
+          - runner: ubuntu-22.04
+            os: linux
+            arch: amd64
+          - runner: ubuntu-22.04-arm
+            os: linux
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.2"
+          bundler-cache: true
+
+      - name: Stage a static OpenSSL
+        if: runner.os == 'macOS'
+        run: |
+          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+          prefix="$(brew --prefix openssl@3)"
+          rm -rf "$RUNNER_TEMP/openssl"
+          mkdir -p "$RUNNER_TEMP/openssl/lib"
+          cp "$prefix/lib/libssl.a" "$prefix/lib/libcrypto.a" "$RUNNER_TEMP/openssl/lib/"
+          ln -s "$prefix/include" "$RUNNER_TEMP/openssl/include"
+
+      - name: Install OpenSSL headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev
+
+      - name: Cache spinel
+        id: spinel-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/spinel
+          key: spinel-${{ env.SPINEL_REF }}-${{ matrix.os }}-${{ matrix.arch }}
+
+      - name: Build spinel
+        if: steps.spinel-cache.outputs.cache-hit != 'true'
+        run: |
+          git init -q "$RUNNER_TEMP/spinel"
+          cd "$RUNNER_TEMP/spinel"
+          git fetch -q --depth 1 https://github.com/matz/spinel.git "$SPINEL_REF"
+          git checkout -q FETCH_HEAD
+          make deps
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            make -j"$(sysctl -n hw.ncpu)" OPENSSL_PREFIX="$RUNNER_TEMP/openssl"
+          else
+            make -j"$(nproc)"
+          fi
+
+      - name: Cache mruby
+        uses: actions/cache@v4
+        with:
+          path: |
+            tmp/mruby
+            tmp/mruby-build
+          key: mruby-${{ hashFiles('Rakefile', 'ext/plugin/build_config.rb') }}-${{ matrix.os }}-${{ matrix.arch }}
+
+      - name: Build hatchbox
+        run: SPINEL="$RUNNER_TEMP/spinel/spinel" bundle exec rake binary
+
+      - name: Check what it links against
+        run: |
+          binary="$(ls pkg/hatchbox-*-* | grep -v '\.gem$')"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            otool -L "$binary"
+            if otool -L "$binary" | tail -n +2 | grep -Ev '^\s*/(usr/lib|System)/'; then
+              echo "$binary links against something outside the system, so it won't run on a clean mac"
+              exit 1
+            fi
+          else
+            ldd "$binary"
+          fi
+          "$binary" version
+
+      - name: Package
+        run: |
+          binary="$(ls pkg/hatchbox-*-* | grep -v '\.gem$')"
+          version="$(ruby -e 'require "./lib/hatchbox/version"; print Hatchbox::VERSION')"
+          name="hatchbox_${version}_${{ matrix.os }}_${{ matrix.arch }}"
+          mkdir -p "dist/$name"
+          cp "$binary" "dist/$name/hatchbox"
+          cp LICENSE.txt README.md "dist/$name/"
+          tar -czf "dist/$name.tar.gz" -C dist "$name"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hatchbox_${{ matrix.os }}_${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error

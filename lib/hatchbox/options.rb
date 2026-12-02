@@ -24,6 +24,10 @@ module Hatchbox
       read(key)
     end
 
+    def to_h
+      flags.to_h { |flag| [flag.key.to_s, read(flag.key)] }
+    end
+
     def fields_for(map)
       map.each_with_object({}) { |(key, field), found| found[field] = self[key] if key?(key) }
     end

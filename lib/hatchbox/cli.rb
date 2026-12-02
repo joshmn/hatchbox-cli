@@ -26,6 +26,7 @@ module Hatchbox
 
     def call
       flags = Hatchbox::GlobalFlags.new(argv).parse
+      Hatchbox::PluginHost.load(flagged: flags.plugins)
       rest = flags.rest
       name = rest.shift
       return version if flags.version?
@@ -44,10 +45,17 @@ module Hatchbox
     attr_reader :argv
 
     def dispatch(command:, session:, argv:)
-      code = command.call(session: session, argv: argv)
-      return code if code.is_a?(Integer)
+      name = command.meta[:name]
+      Hatchbox::PluginHost.before(command: name, session: session, argv: argv)
+      code = exit_code(command.call(session: session, argv: argv))
+      Hatchbox::PluginHost.after(command: name, session: session, argv: argv, code: code)
+      code
+    end
 
-      code == false ? 1 : 0
+    def exit_code(result)
+      return result if result.is_a?(Integer)
+
+      result == false ? 1 : 0
     end
 
     def help(name)

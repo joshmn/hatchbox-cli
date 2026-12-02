@@ -7,7 +7,10 @@ module Hatchbox
 
     class << self
       def for(session)
-        new(session: session, server: pinned?(session) ? nil : yield)
+        return new(session: session) if pinned?(session)
+
+        server = yield
+        new(session: session, server: server)
       end
 
       def pinned?(session)

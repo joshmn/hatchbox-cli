@@ -14,6 +14,10 @@ module Hatchbox
       bound[key]
     end
 
+    def to_h
+      bound.to_h { |key, value| [key.to_s, value] }
+    end
+
     def problem
       missing = specs.select { |spec| spec.required? && [nil, []].include?(bound[spec.name]) }
       return "Must specify #{missing.map { |spec| spec.label }.join(" and ")}." if missing.any?

@@ -2,13 +2,14 @@
 
 module Hatchbox
   class GlobalFlags
-    SWITCHES = ["-a", "--app", "-r", "--remote", "-h", "--help", "--version"].freeze
+    SWITCHES = ["-a", "--app", "-r", "--remote", "-h", "--help", "--version", "--plugin"].freeze
 
-    attr_reader :app, :remote, :rest
+    attr_reader :app, :remote, :rest, :plugins
 
     def initialize(argv)
       @argv = argv
       @rest = []
+      @plugins = []
     end
 
     def parse
@@ -48,6 +49,8 @@ module Hatchbox
       when "-r", "--remote" then @remote = value(flag: token, tokens: tokens)
       when /\A--remote=(.*)\z/ then @remote = Regexp.last_match(1)
       when /\A-r(.+)\z/ then @remote = Regexp.last_match(1)
+      when "--plugin" then plugins << value(flag: token, tokens: tokens)
+      when /\A--plugin=(.*)\z/ then plugins << Regexp.last_match(1)
       when "-h", "--help" then @help = true
       when "--version" then @version = true
       when "-v" then short_v(token)

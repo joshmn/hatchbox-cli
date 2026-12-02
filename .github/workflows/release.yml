@@ -10,16 +10,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
-    uses: ./.github/workflows/main.yml
-
-  release:
-    needs: test
+  verify:
     runs-on: ubuntu-latest
-    environment: rubygems
-    permissions:
-      contents: write
-      id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - uses: actions/checkout@v4
@@ -27,14 +21,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4.2"
-          bundler-cache: true
-
       - name: Verify tag and version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
           version="$(ruby -e 'require "./lib/hatchbox/version"; print Hatchbox::VERSION')"
@@ -50,24 +40,39 @@ jobs:
             exit 1
           fi
 
-          status="$(curl -s -o /dev/null -w '%{http_code}' "https://rubygems.org/api/v2/rubygems/hatchbox/versions/$version.json")"
-          if [ "$status" = "200" ]; then
-            echo "hatchbox $version is already on rubygems"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "there's already a release for $tag"
             exit 1
           fi
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Build gem
-        run: gem build hatchbox.gemspec
+  test:
+    needs: verify
+    uses: ./.github/workflows/main.yml
 
-      - name: Configure rubygems credentials
-        uses: rubygems/configure-rubygems-credentials@v2.1.0
+  binaries:
+    needs: test
+    uses: ./.github/workflows/binaries.yml
 
-      - name: Push gem
-        run: gem push "hatchbox-${{ steps.version.outputs.version }}.gem"
+  release:
+    needs: [verify, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hatchbox_*
+          path: dist
+          merge-multiple: true
+
+      - name: Write checksums
+        working-directory: dist
+        run: sha256sum hatchbox_*.tar.gz > checksums.txt && cat checksums.txt
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "hatchbox-${{ steps.version.outputs.version }}.gem" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

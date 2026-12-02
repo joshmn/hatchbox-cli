@@ -13,6 +13,10 @@ module Hatchbox
         return nil if text.strip.empty?
 
         data = JSON.parse(text)
+        unless data.is_a?(Hash)
+          $stderr.print(text)
+          return nil
+        end
         return marker(index: index, data: data) if data.key?("__hbx")
 
         build(plan: plans[index], data: data)
