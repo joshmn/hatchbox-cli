@@ -65,9 +65,9 @@ jobs:
           git checkout -q FETCH_HEAD
           make deps
           if [ "$RUNNER_OS" = "macOS" ]; then
-            make -j"$(sysctl -n hw.ncpu)" OPENSSL_PREFIX="$RUNNER_TEMP/openssl"
+            make -j"$(sysctl -n hw.ncpu)" SQLITE3_AVAILABLE=no OPENSSL_PREFIX="$RUNNER_TEMP/openssl"
           else
-            make -j"$(nproc)"
+            make -j"$(nproc)" SQLITE3_AVAILABLE=no
           fi
 
       - name: Cache mruby
